@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book a Service - ServiceBooker</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
+<body
+    style="min-height: 100vh; display: flex; align-items: center; justify-content: center; background-color: #f8fafc; padding: 2rem;">
+
+    <div class="card"
+        style="background: white; padding: 2rem; border-radius: 1rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); width: 100%; max-width: 600px;">
+
+        <!-- Form Section -->
+        <div id="form-container">
+            <h2 class="section-title" style="margin-bottom: 1.5rem; text-align: center;">Book Your Service</h2>
+
+            <form id="booking-form">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" name="name" class="form-control" required placeholder="Enter your full name">
+                </div>
+
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="tel" name="phone" class="form-control" required placeholder="+91 9876543210">
+                </div>
+
+                <div class="form-group">
+                    <label>Select Package</label>
+                    <select name="package_id" id="package-select" class="form-control" required>
+                        <option value="" disabled selected>Loading packages...</option>
+                    </select>
+                    <!-- Hidden input to store package name -->
+                    <input type="hidden" name="package_name" id="package-name">
+                </div>
+
+                <div class="form-group">
+                    <label>Event Date</label>
+                    <input type="date" name="event_date" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Event Time</label>
+                    <input type="time" name="event_time" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Location</label>
+                    <textarea name="location" class="form-control" rows="2" required
+                        placeholder="Event Address"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Notes (Optional)</label>
+                    <textarea name="notes" class="form-control" rows="2" placeholder="Any special requests?"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Submit Booking</button>
+                <div style="text-align: center; margin-top: 1rem;">
+                    <a href="index.html" style="color: #64748b; text-decoration: none; font-size: 0.9rem;">Cancel</a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Success Section (Hidden by default) -->
+        <div id="success-container" style="display: none; text-align: center;">
+            <div style="color: #22c55e; margin-bottom: 1rem; display: flex; justify-content: center;">
+                <i data-lucide="check-circle" style="width: 64px; height: 64px;"></i>
+            </div>
+
+            <h2 style="color: #0f172a; margin-bottom: 1rem;">Booking Submitted!</h2>
+            <p style="color: #64748b; margin-bottom: 2rem;">Your booking has been saved locally. WhatsApp should have
+                opened automatically. If not, click below.</p>
+
+            <a id="whatsapp-btn" href="#" target="_blank" class="btn btn-primary"
+                style="background-color: #25D366; width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin-bottom: 1rem;">
+                <i data-lucide="message-circle"></i> Open WhatsApp
+            </a>
+
+            <a href="index.html" style="color: #64748b; text-decoration: none; font-size: 0.9rem;">Back to Home</a>
+        </div>
+
+    </div>
+
+    <!-- Scripts -->
+    <script src="assets/js/supabase.js"></script>
+    <script>
+        lucide.createIcons();
+
+        const form = document.getElementById('booking-form');
+        const formContainer = document.getElementById('form-container');
+        const successContainer = document.getElementById('success-container');
+        const packageSelect = document.getElementById('package-select');
+        const packageNameInput = document.getElementById('package-name');
+        const whatsappBtn = document.getElementById('whatsapp-btn');
+
+        // Fetch Packages
+        window.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const { data: packages, error } = await window.supabaseClient
+                    .from('packages')
+                    .select('id, name, price')
+                    .order('price', { ascending: true });
+
+                if (error) throw error;
+
+                if (packages && packages.length > 0) {
+                    packageSelect.innerHTML = '<option value="" disabled selected>Select a package</option>';
+                    packages.forEach(pkg => {
+                        const option = document.createElement('option');
+                        option.value = pkg.id;
+                        option.textContent = `${pkg.name} - ₹${pkg.price}`;
+                        option.dataset.name = pkg.name; // Store name in data attribute
+                        packageSelect.appendChild(option);
+                    });
+                } else {
+                    packageSelect.innerHTML = '<option value="" disabled>No packages available</option>';
+                }
+            } catch (err) {
+                console.error('Error loading packages:', err);
+                packageSelect.innerHTML = '<option value="" disabled>Error loading packages</option>';
+            }
+        });
+
+        // Update hidden package name on selection
+        packageSelect.addEventListener('change', (e) => {
+            const selectedOption = e.target.options[e.target.selectedIndex];
+            packageNameInput.value = selectedOption.dataset.name;
+        });
+
+        // Form Submit
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // 1. Generate Client-Side ID
+            const bookingId = crypto.randomUUID();
+
+            const formData = new FormData(form);
+            const bookingData = Object.fromEntries(formData.entries());
+
+            // Basic Validation
+            if (!bookingData.name || !bookingData.phone || !bookingData.event_date) {
+                alert('Please fill in all required fields.');
+                return;
+            }
+
+            // 2. Prepare WhatsApp URL & Open Immediately
+            const adminNumber = '919445104205';
+            const message = `*New Booking Request* 📅\n\n` +
+                `*Booking ID:* ${bookingId}\n` +
+                `*Name:* ${bookingData.name}\n` +
+                `*Phone:* ${bookingData.phone}\n` +
+                `*Package:* ${bookingData.package_name}\n` +
+                `*Date:* ${bookingData.event_date}\n` +
+                `*Time:* ${bookingData.event_time}\n` +
+                `*Location:* ${bookingData.location}\n` +
+                `*Notes:* ${bookingData.notes || 'None'}\n\n` +
+                `Please confirm my booking.`;
+
+            const whatsappUrl = `https://wa.me/${adminNumber}?text=${encodeURIComponent(message)}`;
+
+            // Open WhatsApp immediately (New Tab)
+            window.open(whatsappUrl, '_blank');
+            whatsappBtn.href = whatsappUrl; // Update button just in case
+
+            // 3. Switch UI to Success (Optimistic)
+            formContainer.style.display = 'none';
+            successContainer.style.display = 'block';
+            lucide.createIcons(); // Refresh icons for success view
+
+            // 4. Background Save to Supabase
+            bookingData.id = bookingId;
+            bookingData.status = 'pending';
+
+            try {
+                const { error } = await window.supabaseClient
+                    .from('bookings')
+                    .insert([bookingData]);
+
+                if (error) {
+                    console.error('Supabase Sync Error:', error);
+                    // Optional: Show error message in success view or retry logic
+                    // But for now, we leave the success view as user has sent WhatsApp
+                }
+            } catch (err) {
+                console.error('Error saving booking:', err);
+            }
+        });
+    </script>
+</body>
+
+</html>

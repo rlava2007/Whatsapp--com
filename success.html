@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Successful! - ServiceBooker</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body style="height: 100vh; display: flex; align-items: center; justify-content: center; background-color: #f8fafc;">
+
+    <div class="card"
+        style="background: white; padding: 2rem; border-radius: 1rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); max-width: 500px; width: 90%; text-align: center;">
+        <div style="color: #22c55e; margin-bottom: 1rem; display: flex; justify-content: center;">
+            <i data-lucide="check-circle" style="width: 64px; height: 64px;"></i>
+        </div>
+
+        <h1 style="color: #0f172a; margin-bottom: 1rem;">Booking Submitted!</h1>
+        <p style="color: #64748b; margin-bottom: 2rem;">Your booking details have been saved. Please send the details to
+            our admin on WhatsApp to confirm your slot.</p>
+
+        <a id="whatsapp-btn" href="#" target="_blank" class="btn btn-primary"
+            style="background-color: #25D366; width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin-bottom: 1rem;">
+            <i data-lucide="message-circle"></i> Send to WhatsApp
+        </a>
+
+        <a href="index.html" style="color: #64748b; text-decoration: none; font-size: 0.9rem;">Back to Home</a>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        <script>
+            lucide.createIcons();
+
+            // Admin Number
+            const adminNumber = '919445104205';
+
+            // 1. Try LocalStorage
+            let bookingData = JSON.parse(localStorage.getItem('bookingSuccess'));
+
+            // 2. Fallback to URL Params if LocalStorage is empty
+            if (!bookingData) {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.has('name')) {
+                bookingData = {
+                    id: 'Pending', // ID might not be in params if not passed
+                    name: urlParams.get('name'),
+                    phone: 'Provided', // Phone might be missing in params depending on logic
+                    package_name: urlParams.get('package'),
+                    event_date: urlParams.get('date'),
+                    event_time: urlParams.get('time'),
+                    location: urlParams.get('location'),
+                    notes: ''
+                };
+            }
+        }
+
+            if (bookingData) {
+            const message = `*New Booking Request* 📅\n\n` +
+            `*Booking ID:* ${bookingData.id || 'Pending'}\n` +
+            `*Name:* ${bookingData.name}\n` +
+            `*Phone:* ${bookingData.phone || 'N/A'}\n` +
+            `*Package:* ${bookingData.package_name}\n` +
+            `*Date:* ${bookingData.event_date}\n` +
+            `*Time:* ${bookingData.event_time}\n` +
+            `*Location:* ${bookingData.location}\n` +
+            `*Notes:* ${bookingData.notes || 'None'}\n\n` +
+            `Please confirm my booking.`;
+
+            const whatsappUrl = `https://wa.me/${adminNumber}?text=${encodeURIComponent(message)}`;
+            document.getElementById('whatsapp-btn').setAttribute('href', whatsappUrl);
+        } else {
+            document.querySelector('.card p').textContent = 'No booking details found. Please submit a booking first.';
+            document.getElementById('whatsapp-btn').style.display = 'none';
+        }
+    </script>
+
+</body>
+
+</html>

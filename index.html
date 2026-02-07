@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Service Booking Website</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav
+        style="background: white; padding: 1rem; box-shadow: 0 2px 4px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 100;">
+        <div class="container" style="display: flex; justify-content: space-between; align-items: center;">
+            <h1 style="font-size: 1.5rem; color: var(--primary);">ServiceBooker</h1>
+            <a href="#packages" class="btn btn-primary">Book Now</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero"
+        style="background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1595959183082-7bce70848dd8?auto=format&fit=crop&q=80&w=1600'); background-size: cover; background-position: center;">
+        <div class="container">
+            <h1>Exquisite Bridal Studio</h1>
+            <p>Make your special day perfect with our professional touch.</p>
+            <a href="#packages" class="btn btn-primary" style="font-size: 1.2rem;">View Bridal Packages</a>
+        </div>
+    </header>
+
+    <!-- Packages Section -->
+    <section id="packages" class="container">
+        <div class="packages-grid" id="packages-list">
+            <!-- Packages will be loaded here dynamically -->
+            <div style="text-align: center; width: 100%;">Loading packages...</div>
+        </div>
+    </section>
+
+    <!-- Booking Modal -->
+    <div id="booking-modal" class="modal">
+        <div class="modal-content">
+            <button class="close-modal" id="close-modal">&times;</button>
+            <h2 class="section-title" style="margin-bottom: 1rem; font-size: 1.5rem;">Book Service</h2>
+            <div id="modal-package-info" style="margin-bottom: 1rem; color: var(--primary); font-weight: bold;"></div>
+
+            <form id="booking-form">
+                <input type="hidden" id="package-id" name="package_id">
+                <input type="hidden" id="package-name" name="package_name">
+
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" name="name" class="form-control" required placeholder="John Doe">
+                </div>
+
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="tel" name="phone" class="form-control" required placeholder="+91 9876543210">
+                </div>
+
+                <div class="form-group">
+                    <label>Email (Optional)</label>
+                    <input type="email" name="email" class="form-control" placeholder="john@example.com">
+                </div>
+
+                <div class="form-group">
+                    <label>Event Date</label>
+                    <input type="date" name="event_date" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Event Time</label>
+                    <input type="time" name="event_time" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Location</label>
+                    <textarea name="location" class="form-control" rows="2" required
+                        placeholder="Event Address"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Notes</label>
+                    <textarea name="notes" class="form-control" rows="2" placeholder="Any special requests?"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Submit Booking</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="success-modal" class="modal">
+        <div class="modal-content" style="text-align: center;">
+            <div style="color: var(--success); font-size: 3rem; margin-bottom: 1rem;">
+                <i data-lucide="check-circle"></i>
+            </div>
+            <h2>Booking Submitted!</h2>
+            <p>Your booking request has been received. Please confirm via WhatsApp.</p>
+
+            <a id="success-whatsapp-btn" href="#" target="_blank" class="btn btn-primary"
+                style="background-color: #25D366; width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin: 1rem 0;">
+                <i data-lucide="message-circle"></i> Open WhatsApp
+            </a>
+
+            <button class="btn btn-primary" onclick="window.location.reload()"
+                style="background-color: #64748b;">Close</button>
+        </div>
+    </div>
+
+    <footer style="background: #1e293b; color: white; padding: 2rem; text-align: center; margin-top: 4rem;">
+        <p>&copy; 2024 ServiceBooker. All rights reserved.</p>
+        <div style="margin-top: 1rem;">
+            <a href="admin.html" style="color: #94a3b8; text-decoration: none; font-size: 0.8rem;">Admin Login</a>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="assets/js/supabase.js"></script>
+    <script src="assets/js/main.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+
+</html>
